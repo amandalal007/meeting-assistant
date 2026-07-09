@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Syntax check all modules
+        run: |
+          python -m py_compile config.py logging_setup.py audio_capture.py \
+            gemini_client.py pipeline.py overlay_qt.py tray_icon.py main.py
+      - name: Import lightweight modules (no GUI / no key)
+        run: |
+          python - <<'PY'
+          import ast, sys
+          # GUI modules can't be imported headless; validate via AST instead.
+          for fn in ["overlay_qt.py", "main.py", "tray_icon.py"]:
+              t = ast.parse(open(fn).read())
+              assert any(getattr(n, "name", None) == "Overlay" for n in t.body
+                         if isinstance(n, ast.ClassDef)) or fn != "overlay_qt.py"
+          import config, logging_setup, audio_capture, gemini_client, pipeline
+          print("lightweight imports OK")
+          PY

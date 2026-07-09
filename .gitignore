@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Secrets / local config — NEVER commit your real key
+config.ini
+
+# Logs / runtime state
+*.log
+.cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
